@@ -1,52 +1,75 @@
-# Magua Market Index
+# Magua 官方插件市场索引
 
-**Private staging repository.** This is the author-facing index and submission
-repo for the Magua plugin market. Do not make it public until the release
-approval and the public catalog launch are approved.
+这是 Magua 官方市场的**唯一索引源**。客户端通过 `plugins.json` 读取；插件进入市场必须经过 PR 审核，由 Magua 团队独立合并。
 
-The client ships a reviewed snapshot of `plugins.json`. Until sync automation
-is added, maintainers copy the reviewed catalog into the Magua monorepo before
-a release; this repository is the source for submissions and review.
+## 提交流程
 
-## Submit a plugin
-
-1. Open the [plugin submission form](.github/ISSUE_TEMPLATE/plugin-submission.yml),
-   or run the CLI locally:
-   ```sh
-   node submit.mjs --id magua-example --name "Example" --description "One sentence." \
-     --version 0.1.0 --author "Author" --license MIT \
-     --repo https://github.com/owner/repo --npm dsh-novel-example \
-     --category 工具 --permission files:read
+0. 先在 [插件收录申请](../.github/ISSUE_TEMPLATE/plugin-submission.yml) 填写基本信息，或本地用 CLI 生成条目：
+   ```powershell
+   node market/submit.mjs --id magua-example --name "示例插件" --description "一句话说明" --version 0.1.0 --author "作者" --license MIT --repo https://github.com/owner/repo --npm dsh-novel-example --category 工具 --permission files:read
    ```
-   The CLI is a dry run by default. Add `--write` to append a pending entry and
-   validate the catalog; a failed validation restores the previous file.
-2. Open a pull request. The PR should add one entry to `plugins.json` with
-   `review.status: "pending"` and should not modify other entries.
-3. CI runs `node validate.mjs` and `node --test submit.test.mjs`.
-4. A Magua maintainer reviews against [REVIEW.md](REVIEW.md), then changes the
-   status to `approved` and merges.
+   默认 dry-run，只打印条目；加 `--write` 才追加并跑 validator。
+1. 插件作者在 `plugins.json` 增加一条记录，提 PR。
+2. CI 运行 `node market/validate.mjs`：id 唯一、semver、license、`magua` 版本范围、`permissions` 枚举、tarball/npm 至少一个、仓库可访问。
+3. 人工审核按 [REVIEW.md](REVIEW.md)：权限是否必要、是否偷写正文、是否绕过拍板、是否含 shell/电脑/浏览器高风险能力、是否兼容当前 Magua。
+4. 团队合并 PR；客户端下次刷新索引即可看到。
+5. 未合并的插件不会出现在客户端。
 
-Only merged, reviewed entries reach the client. `pending` is not a listing.
+## 同步审核后的索引
 
-## Catalog format
+`magua-market` 私有仓库合并审核后，由维护者同步到本仓的构建快照：
 
-`plugins.json` is a catalog document with a `plugins` array. Each entry needs at
-least `id`, `name`, `description`, `version`, `author`, `repo`, `npm` or
-`tarball`, `categories`, `permissions`, `magua`, `license` and `review`.
-Permissions are `files:read`, `files:write`, `network`, `shell`, `computer`,
-`browser` and `model`. See [REVIEW.md](REVIEW.md) for the review checklist.
+```powershell
+node market/sync-from.mjs --from <magua-market 工作副本>\plugins.json
+node market/sync-from.mjs --from <magua-market 工作副本>\plugins.json --write
+```
 
-## Review and removal
+默认 dry-run，只打印条目数；`--write` 才会替换 `market/plugins.json`，并在失败时恢复旧文件。同步后再跑 `node market/validate.mjs` 和构建。
 
-- High-risk capabilities (`shell`, `computer`, `browser`) require a separate
-  explanation and are marked high-risk.
-- Do not upload author manuscripts, API keys or credentials.
-- Rejected or removed entries keep a `revoked` status instead of silent
-  deletion; the client can then warn installed users.
-- A plugin may declare a compatible Magua range in `magua`.
+应用内入口：Magua 左侧栏底部的「提交插件」打开该仓库的 Issue 表单；表单与 CLI 共用同一份索引格式。
 
-## License
+## 审核看板
 
-The catalog metadata and tooling are private staging material. Plugin entries
-remain under their own declared licenses; the upstream `dsh-market` engine is
-MIT and is attributed in the Magua monorepo.
+维护者从构建仓查看待审条目、权限与版本：
+
+```powershell
+node market/review.mjs
+node market/review.mjs --status pending
+node market/review.mjs --json
+```
+
+`--status` 过滤审核状态；`--json` 输出完整条目。审核仍然通过 PR 与 `REVIEW.md` 完成，合并后用 `sync-from.mjs --write` 同步。
+
+## 记录格式
+
+```json
+{
+  "id": "magua-novel-persona",
+  "name": "人设与最高约束",
+  "description": "人物卡、禁忌、称呼与全书最高约束。",
+  "version": "0.2.0",
+  "author": "MiyueWinter",
+  "repo": "https://github.com/MiyueWinter/dsh-novel-persona",
+  "npm": "dsh-novel-persona",
+  "tarball": "",
+  "categories": ["角色", "写作工具"],
+  "permissions": ["files:read", "files:write"],
+  "magua": ">=0.1.0 <1.0.0",
+  "license": "MIT",
+  "icon": "",
+  "screenshots": [],
+  "review": { "status": "approved", "reviewer": "magua-team", "date": "2026-12-01" }
+}
+```
+
+- `permissions` 只能取：`files:read`、`files:write`、`network`、`shell`、`computer`、`browser`、`model`。
+- 含 `shell`/`computer`/`browser` 的插件默认标记高风险，需要单独审核。
+- `review.status`：`pending` / `approved` / `rejected` / `revoked`。
+- `tarball` 与 `npm` 至少填一个；优先 npm 包。
+
+## 当前状态
+
+- 本文件是 M1 索引源；`regions.js` 默认 global/china catalog 已改为读取随包内置的 `plugins.json`，不再请求 `awesome-dsh-plugin.com`。
+- 6 个 Magua 插件已录入，`node market/validate.mjs` 通过；`loadExtra` 实测 status ok、count 6。
+- CI 在 `.github/workflows/magua-market.yml` 运行同一 validator；PR 模板 `market/PULL_REQUEST_TEMPLATE.md`。
+- 旧安装包 r10 仍读上游索引；新包才会使用本地官方索引。
