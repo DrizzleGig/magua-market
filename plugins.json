@@ -18,7 +18,10 @@
       "magua": ">=0.1.0 <1.0.0",
       "license": "MIT",
       "icon": "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-kit/main/icon.svg",
-      "screenshots": [],
+      "screenshots": [
+        "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-kit/main/docs/mockups/live/wb-beat-1280x900-light.png",
+        "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-kit/main/docs/mockups/live/wb-beat-1280x900-dark.png"
+      ],
       "review": {
         "status": "pending",
         "reviewer": "",
@@ -73,7 +76,10 @@
       "magua": ">=0.1.0 <1.0.0",
       "license": "MIT",
       "icon": "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-fade/main/icon.svg",
-      "screenshots": [],
+      "screenshots": [
+        "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-fade/main/docs/mockups/impl/01-overview.png",
+        "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-fade/main/docs/mockups/impl/02-cards.png"
+      ],
       "review": {
         "status": "pending",
         "reviewer": "",
