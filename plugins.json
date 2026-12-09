@@ -160,7 +160,7 @@
       ],
       "magua": ">=0.1.0 <1.0.0",
       "license": "MIT",
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/DrizzleGig/dsh-novel-game/main/icon.svg",
       "screenshots": [],
       "review": {
         "status": "pending",
