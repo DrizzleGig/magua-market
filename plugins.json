@@ -1,6 +1,6 @@
 {
   "name": "Magua 官方插件市场",
-  "updated": "2026-12-02",
+  "updated": "2026-12-10",
   "plugins": [
     {
       "id": "magua-novel-kit",
@@ -171,6 +171,30 @@
       "category": [
         "同人",
         "资料"
+      ]
+    },
+    {
+      "id": "magua-e2e-widget",
+      "name": "市场 E2E 测试插件",
+      "description": "用于验证 Issue→PR→合并→索引同步的临时条目。",
+      "version": "0.7.4",
+      "author": "Tester",
+      "repo": "https://github.com/MiyueWinter/dsh-novel-kit",
+      "npm": "dsh-novel-kit",
+      "permissions": [
+        "files:read"
+      ],
+      "magua": ">=0.1.0 <1.0.0",
+      "license": "MIT",
+      "icon": "",
+      "screenshots": [],
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "2026-12-10"
+      },
+      "categories": [
+        "工具"
       ]
     }
   ]
