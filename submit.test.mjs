@@ -24,7 +24,7 @@ test('dry run prints a pending entry and leaves the catalog unchanged', () => {
   assert.equal(entry.id, 'magua-submit-dry-test')
   assert.equal(entry.review.status, 'pending')
   assert.deepEqual(entry.permissions, ['files:read'])
-  assert.deepEqual(entry.categories, ['工具'])
+  assert.deepEqual(entry.category, ['工具'])
   assert.equal(hash(), before)
 })
 
