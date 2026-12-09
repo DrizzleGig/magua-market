@@ -1,0 +1,34 @@
+name: Magua market index
+
+on:
+  pull_request:
+    paths:
+      - 'plugins.json'
+      - 'validate.mjs'
+      - 'submit.mjs'
+      - 'submit.test.mjs'
+      - '.github/workflows/validate.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'plugins.json'
+      - 'validate.mjs'
+      - 'submit.mjs'
+      - 'submit.test.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate Magua market index
+        run: node validate.mjs
+      - name: Test the market submission CLI
+        run: node --test submit.test.mjs
