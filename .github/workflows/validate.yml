@@ -7,6 +7,7 @@ on:
       - 'validate.mjs'
       - 'submit.mjs'
       - 'submit.test.mjs'
+      - 'validate.test.mjs'
       - '.github/workflows/validate.yml'
   push:
     branches:
@@ -16,6 +17,7 @@ on:
       - 'validate.mjs'
       - 'submit.mjs'
       - 'submit.test.mjs'
+      - 'validate.test.mjs'
 
 permissions:
   contents: read
@@ -32,3 +34,5 @@ jobs:
         run: node validate.mjs
       - name: Test the market submission CLI
         run: node --test submit.test.mjs
+      - name: Test the catalog validator
+        run: node --test validate.test.mjs
