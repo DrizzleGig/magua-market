@@ -131,7 +131,7 @@ if (entries.some(entry => entry?.id === id)) fail(`duplicate id: ${id}`)
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date())
 const entry = {
-  id, name, description, version, author, repo,
+  id, name, description, version, author, repo, url: repo,
   ...(npm !== undefined && npm !== '' ? { npm } : {}),
   ...(tarball !== undefined && tarball !== '' ? { tarball } : {}),
   permissions,
@@ -140,7 +140,7 @@ const entry = {
   icon,
   screenshots,
   review: { status: 'pending', reviewer: '', date: today },
-  categories,
+  category: categories,
 }
 
 if (values.write !== true) {
