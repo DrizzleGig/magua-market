@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
@@ -31,4 +33,22 @@ test('rejects a duplicate id', () => {
     () => execFileSync(process.execPath, [submit, '--id', 'magua-novel-kit', ...base], { encoding: 'utf8', stdio: 'pipe' }),
     /duplicate id: magua-novel-kit/u,
   )
+})
+
+test('--write appends the reviewed entry and validates a temporary catalog copy', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'magua-market-write-'))
+  try {
+    for (const name of ['submit.mjs', 'validate.mjs', 'plugins.json']) {
+      copyFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), join(directory, name))
+    }
+    execFileSync(process.execPath, [join(directory, 'submit.mjs'), '--id', 'magua-submit-write-test', ...base, '--write'], {
+      encoding: 'utf8',
+    })
+    const document = JSON.parse(readFileSync(join(directory, 'plugins.json'), 'utf8'))
+    assert.equal(document.plugins.length, 7)
+    assert.equal(document.plugins.at(-1).id, 'magua-submit-write-test')
+    assert.equal(document.plugins.at(-1).review.status, 'pending')
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
