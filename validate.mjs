@@ -27,6 +27,16 @@ for (const [index, entry] of entries.entries()) {
   if (typeof entry.repo !== 'string' || !/^https:\/\//u.test(entry.repo)) errors.push(`${at}: repo must be HTTPS`)
   if (typeof entry.npm !== 'string' && typeof entry.tarball !== 'string') errors.push(`${at}: npm or tarball required`)
   if (typeof entry.tarball === 'string' && entry.tarball.trim() === '') errors.push(`${at}: empty tarball must be omitted`)
+  // The market card and detail pane read `url`; `repo` alone renders an entry the client hides.
+  if (typeof entry.url !== 'string' || !/^https:\/\//u.test(entry.url)) errors.push(`${at}: url must be HTTPS`)
+  if (entry.icon !== undefined && typeof entry.icon !== 'string') errors.push(`${at}: icon must be a string`)
+  if (typeof entry.icon === 'string' && entry.icon.trim() !== '' && !/^https:\/\//u.test(entry.icon)) {
+    errors.push(`${at}: icon must be HTTPS`)
+  }
+  if (entry.screenshots !== undefined) {
+    if (!Array.isArray(entry.screenshots)) errors.push(`${at}: screenshots must be an array`)
+    else for (const shot of entry.screenshots) if (typeof shot !== 'string' || !/^https:\/\//u.test(shot)) errors.push(`${at}: screenshots must be HTTPS`)
+  }
   const categories = Array.isArray(entry.category) ? entry.category : Array.isArray(entry.categories) ? entry.categories : []
   if (categories.length === 0) errors.push(`${at}: category required`)
   if (!Array.isArray(entry.permissions)) errors.push(`${at}: permissions must be an array`)
@@ -34,6 +44,13 @@ for (const [index, entry] of entries.entries()) {
   if (typeof entry.review !== 'object' || entry.review === null || !STATUSES.has(entry.review.status)) errors.push(`${at}: review.status invalid`)
   if (entry.review?.status === 'approved' && (typeof entry.review.reviewer !== 'string' || entry.review.reviewer.length === 0)) {
     errors.push(`${at}: approved entry needs reviewer`)
+  }
+  // Approval requires the artwork the details pane shows; empty placeholders cannot be approved.
+  if (entry.review?.status === 'approved' && (typeof entry.icon !== 'string' || entry.icon.trim() === '')) {
+    errors.push(`${at}: approved entry needs icon`)
+  }
+  if (entry.review?.status === 'approved' && (!Array.isArray(entry.screenshots) || entry.screenshots.length === 0)) {
+    errors.push(`${at}: approved entry needs screenshots`)
   }
 }
 if (errors.length > 0) {
