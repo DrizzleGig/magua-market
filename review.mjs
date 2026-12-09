@@ -14,8 +14,13 @@ const { values } = parseArgs({
   },
 })
 if (values.help) {
-  console.log('Usage: node market/review.mjs [--status pending|approved|rejected] [--json]')
+  console.log('Usage: node market/review.mjs [--status pending|approved|rejected|revoked] [--json]')
   process.exit(0)
+}
+const STATUSES = new Set(['pending', 'approved', 'rejected', 'revoked'])
+if (values.status !== undefined && !STATUSES.has(values.status)) {
+  console.error(`unknown review status: ${values.status}`)
+  process.exit(1)
 }
 const document = JSON.parse(readFileSync(catalog, 'utf8'))
 const plugins = Array.isArray(document) ? document : document.plugins
@@ -35,4 +40,9 @@ for (const plugin of selected) {
     permissions,
   )
 }
-console.log(`\n${selected.length} entry(ies)${values.status === undefined ? '' : ` with status ${values.status}`}`)
+if (values.status === undefined) {
+  const counts = new Map([...STATUSES].map(status => [status, plugins.filter(plugin => (plugin.review?.status ?? 'pending') === status).length]))
+  console.log(`\n${selected.length} entry(ies): ${[...counts].map(([status, count]) => `${status} ${count}`).join(' / ')}`)
+} else {
+  console.log(`\n${selected.length} entry(ies) with status ${values.status}`)
+}
