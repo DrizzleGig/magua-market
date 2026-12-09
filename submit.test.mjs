@@ -41,11 +41,12 @@ test('--write appends the reviewed entry and validates a temporary catalog copy'
     for (const name of ['submit.mjs', 'validate.mjs', 'plugins.json']) {
       copyFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), join(directory, name))
     }
+    const before = JSON.parse(readFileSync(join(directory, 'plugins.json'), 'utf8')).plugins.length
     execFileSync(process.execPath, [join(directory, 'submit.mjs'), '--id', 'magua-submit-write-test', ...base, '--write'], {
       encoding: 'utf8',
     })
     const document = JSON.parse(readFileSync(join(directory, 'plugins.json'), 'utf8'))
-    assert.equal(document.plugins.length, 7)
+    assert.equal(document.plugins.length, before + 1)
     assert.equal(document.plugins.at(-1).id, 'magua-submit-write-test')
     assert.equal(document.plugins.at(-1).review.status, 'pending')
   } finally {
