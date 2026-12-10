@@ -21,7 +21,7 @@ body:
     id: plugin-id
     attributes:
       label: 插件 id
-      description: 建议 magua- 前缀，全局唯一。
+      description: 必须是 magua-<kebab-case>（小写字母/数字/连字符），全局唯一；dsh-* 会被拒。
       placeholder: magua-chapter-rhythm
     validations:
       required: true
@@ -39,7 +39,7 @@ body:
     id: npm
     attributes:
       label: npm 包名（可选）
-      placeholder: dsh-novel-example
+      placeholder: magua-chapter-rhythm
 
   - type: input
     id: tarball

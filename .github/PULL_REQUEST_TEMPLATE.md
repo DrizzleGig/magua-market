@@ -1,6 +1,6 @@
 ## Magua 市场插件提交
 
-- [ ] 已填写 Issue 表单，或附上 `node submit.mjs` 生成的条目
+- [ ] 已填写 Issue 表单，或附上 `node submit.mjs` 生成的条目（id 必须是 `magua-<kebab-case>`）
 - [ ] 只改 `plugins.json`，不改其他人/其他插件的条目
 - [ ] 本地跑过 `node validate.mjs`
 - [ ] 按 `REVIEW.md` 自查权限、数据边界、高风险能力
