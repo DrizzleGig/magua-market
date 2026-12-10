@@ -4,20 +4,14 @@ on:
   pull_request:
     paths:
       - 'plugins.json'
-      - 'validate.mjs'
-      - 'submit.mjs'
-      - 'submit.test.mjs'
-      - 'validate.test.mjs'
+      - '*.mjs'
       - '.github/workflows/validate.yml'
   push:
     branches:
       - main
     paths:
       - 'plugins.json'
-      - 'validate.mjs'
-      - 'submit.mjs'
-      - 'submit.test.mjs'
-      - 'validate.test.mjs'
+      - '*.mjs'
 
 permissions:
   contents: read
@@ -32,7 +26,5 @@ jobs:
           node-version: 24
       - name: Validate Magua market index
         run: node validate.mjs
-      - name: Test the market submission CLI
-        run: node --test submit.test.mjs
-      - name: Test the catalog validator
-        run: node --test validate.test.mjs
+      - name: Test the market tooling
+        run: node --test submit.test.mjs validate.test.mjs review.test.mjs check-versions.test.mjs merge-pr.test.mjs

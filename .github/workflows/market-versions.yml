@@ -1,0 +1,24 @@
+name: Magua market versions
+
+# Weekly npm freshness check for the index. A red run means at least one entry's
+# `version` is behind its npm release (or a lookup failed); run
+# `node check-versions.mjs --write` locally, verify, and open a PR.
+
+on:
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check catalog versions against npm
+        run: node check-versions.mjs --check

@@ -12,10 +12,13 @@ const errors = []
 const ids = new Set()
 const semver = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u
 const range = /^(?:>=|<|>|<=|\^|~|=)?\s*\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\s+.*)?$/u
+/** Market ids are Magua-owned: every entry is published for Magua and named `magua-<kebab-case>`. */
+const idFormat = /^magua-[a-z0-9]+(?:-[a-z0-9]+)*$/u
 for (const [index, entry] of entries.entries()) {
   const at = `entry ${index} (${entry?.id ?? 'no id'})`
   if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) { errors.push(`${at}: not an object`); continue }
   if (typeof entry.id !== 'string' || entry.id.length === 0) errors.push(`${at}: id required`)
+  else if (!idFormat.test(entry.id)) errors.push(`${at}: id must be magua-<kebab-case>`)
   else if (ids.has(entry.id)) errors.push(`${at}: duplicate id`)
   else ids.add(entry.id)
   if (typeof entry.name !== 'string' || entry.name.length === 0) errors.push(`${at}: name required`)
