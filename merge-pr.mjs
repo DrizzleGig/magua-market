@@ -44,7 +44,26 @@ export function planMerge(pr, options, checks) {
 }
 
 function gh(args) {
-  return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  const result = execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  return result.trim()
+}
+
+/**
+ * Run one gh command, keeping a non-zero exit inspectable: `gh pr checks` exits
+ * non-zero when a check fails or is pending, and that JSON is still the answer.
+ * @param args - gh arguments.
+ * @returns stdout, stderr, and the exit status.
+ */
+function ghResult(args) {
+  try {
+    return { stdout: gh(args), stderr: '', status: 0 }
+  } catch (error) {
+    return {
+      stdout: typeof error?.stdout === 'string' ? error.stdout.trim() : '',
+      stderr: typeof error?.stderr === 'string' ? error.stderr.trim() : String(error?.message ?? error),
+      status: typeof error?.status === 'number' ? error.status : 1,
+    }
+  }
 }
 
 if (import.meta.main) {
@@ -90,13 +109,21 @@ Merges one reviewed market PR after verifying the manual checklist machinery:
 
   let pr
   let checks
-  try {
-    pr = JSON.parse(gh(['pr', 'view', number, '--repo', repo, '--json',
-      'number,title,state,isDraft,mergeable,baseRefName,headRefName,files']))
-    if (options.skipChecks !== true) checks = JSON.parse(gh(['pr', 'checks', number, '--repo', repo, '--json', 'name,state']))
-  } catch (error) {
-    console.error(`merge-pr: gh failed: ${String(error?.stderr ?? error?.message ?? error).trim()}`)
+  const viewed = ghResult(['pr', 'view', number, '--repo', repo, '--json',
+    'number,title,state,isDraft,mergeable,baseRefName,headRefName,files'])
+  if (viewed.status !== 0 || viewed.stdout === '') {
+    console.error(`merge-pr: gh pr view failed: ${viewed.stderr}`)
     process.exit(1)
+  }
+  pr = JSON.parse(viewed.stdout)
+  if (options.skipChecks !== true) {
+    const listed = ghResult(['pr', 'checks', number, '--repo', repo, '--json', 'name,state'])
+    try {
+      checks = JSON.parse(listed.stdout)
+    } catch {
+      console.error(`merge-pr: gh pr checks failed: ${listed.stderr}`)
+      process.exit(1)
+    }
   }
 
   const problems = planMerge(pr, options, checks)
