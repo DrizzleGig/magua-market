@@ -39,7 +39,7 @@ function run(entry) {
 test('keeps accepting the catalog in the repository', () => {
   const result = spawnSync(process.execPath, [validator], { encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
-  assert.match(result.stdout, /Magua market index OK: 6 entries/u)
+  assert.match(result.stdout, /Magua market index OK: 0 entries/u)
 })
 
 test('accepts a pending entry without artwork', () => {
@@ -69,6 +69,15 @@ test('requires icon and screenshots before approval', () => {
     screenshots: ['https://example.com/shot.png'],
   })
   assert.equal(complete.status, 0, complete.stderr)
+})
+
+test('rejects an id that is not Magua-owned', () => {
+  const foreign = run({ ...base, id: 'dsh-novel-persona' })
+  assert.equal(foreign.status, 1)
+  assert.match(foreign.stderr, /id must be magua-<kebab-case>/u)
+  const camel = run({ ...base, id: 'magua-Nov', })
+  assert.equal(camel.status, 1)
+  assert.match(camel.stderr, /id must be magua-<kebab-case>/u)
 })
 
 test('rejects non-HTTPS artwork on any entry', () => {

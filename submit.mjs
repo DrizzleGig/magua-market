@@ -14,6 +14,8 @@ import { parseArgs } from 'node:util'
 
 const PERMISSIONS = new Set(['files:read', 'files:write', 'network', 'shell', 'computer', 'browser', 'model'])
 const DEFAULT_MAGUA = '>=0.1.0 <1.0.0'
+/** Market ids are Magua-owned: every entry is published for Magua and named `magua-<kebab-case>`. */
+const MAGUA_ID = /^magua-[a-z0-9]+(?:-[a-z0-9]+)*$/u
 const MARKET_DIR = dirname(fileURLToPath(import.meta.url))
 const CATALOG_PATH = join(MARKET_DIR, 'plugins.json')
 
@@ -40,9 +42,10 @@ const { values } = parseArgs({
 })
 
 if (values.help) {
-  console.log(`Usage: node market/submit.mjs --id <id> --name <name> --repo <https-url> [options]
+  console.log(`Usage: node market/submit.mjs --id magua-<kebab-case> --name <name> --repo <https-url> [options]
 
 Required: --id, --name, --description, --repo, --author, --license, --category
+The id must match magua-<kebab-case>; DSH plugin names are not accepted.
 Provide --npm and/or --tarball; --version is read from npm when omitted.
 Options:
   --permission <p>   repeatable; files:read|files:write|network|shell|computer|browser|model
@@ -81,6 +84,7 @@ async function npmLatest(name) {
 }
 
 const id = requireValue('id', values.id)
+if (!MAGUA_ID.test(id)) fail(`--id must match magua-<kebab-case>, got ${id}`)
 const name = requireValue('name', values.name)
 let description = values.description?.trim()
 let version = values.version?.trim()
