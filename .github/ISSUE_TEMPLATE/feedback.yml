@@ -1,0 +1,40 @@
+name: 反馈试用体验
+description: 告诉我们哪个工具好用，或你卡在了哪一步。
+title: "[试用反馈] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        遇到误写或意外外发时请先停用。请勿公开可能被滥用的细节。
+        **这里完全公开。** 请用虚构内容，勿贴书稿、私聊、个人资料、密钥、登录链接、配对码或未处理的日志。
+  - type: input
+    id: tool
+    attributes:
+      label: 试的是哪个工具或愿望
+      description: 填名称、版本、原帖编号或公开链接，知道其中一项就行。
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: 你在哪儿用麻瓜
+      description: 可以先不选。
+      options:
+        - Windows 电脑
+        - Mac 电脑
+        - 安卓手机
+        - iPhone
+        - 手机与电脑一起用
+        - 还没决定
+  - type: textarea
+    id: result
+    attributes:
+      label: 你想做什么，实际发生了什么
+      description: 例如只标出了一处称呼，点开正好是那句话。也可以描述你停在哪一步。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 还能怎么改
+      description: 例如希望能跳过故意写错的昵称。可留空。

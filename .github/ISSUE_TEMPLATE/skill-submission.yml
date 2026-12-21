@@ -1,0 +1,37 @@
+name: 分享一个 Skill
+description: 分享可复用的创作指令，例如检查角色是否说出了不该知道的事。
+title: "[Skill 投稿] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里只收可阅读的指令和示例，供人工评阅。包含代码、外部工具或设备操作时请走插件投稿。
+        **这里完全公开。** 请用虚构内容，勿贴书稿、私聊、个人资料、密钥、登录链接、配对码或未处理的日志。
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 它能帮谁完成什么
+      description: 说明适合在哪个工作区用。如果来自某个愿望，请附原帖编号。
+    validations:
+      required: true
+  - type: textarea
+    id: instructions
+    attributes:
+      label: 完整的创作指令
+      description: 请直接写明步骤、需要的输入和边界，或提供可公开阅读的固定版本链接。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 试用例子
+      description: 给一小段虚构输入和预期结果，写明验证过的设备、版本和限制。
+    validations:
+      required: true
+  - type: textarea
+    id: origin
+    attributes:
+      label: 来源与使用许可
+      description: 只分享你有权公开的内容。注明原创或来源、能否修改和再分享。
+    validations:
+      required: true

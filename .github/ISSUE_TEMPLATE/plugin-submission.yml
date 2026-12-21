@@ -1,13 +1,12 @@
 name: 插件收录申请
-description: 申请把插件收录到 Magua 官方插件市场；合并前不会出现在客户端。
+description: 提交有代码的创作工具，说明兼容范围、权限和试用方法。
 title: "[插件收录] "
 body:
   - type: markdown
     attributes:
       value: |
-        感谢提交。Magua 市场只收录经过审核、兼容 Magua 的插件。
-        提交后维护者会按 `market/REVIEW.md` 审核；通过后由团队修改 `market/plugins.json` 并合并。
-        请不要在 Issue 中粘贴 API Key、令牌或作者正文。
+        请先阅读[审核清单](https://github.com/DrizzleGig/magua-market/blob/main/REVIEW.md)。提交后由维护者审核，收录与客户端可安装情况分别核实。
+        **这里完全公开。** 只用虚构演示。不要上传书稿、私聊、个人信息、密钥、配对码或原始日志。
 
   - type: input
     id: plugin-name
@@ -45,7 +44,7 @@ body:
     id: tarball
     attributes:
       label: tarball 地址（可选）
-      description: npm 与 tarball 至少填一个；必须是 HTTPS。
+      description: npm 和 tarball 至少填一个。归档链接须为 HTTPS。
 
   - type: input
     id: version
@@ -76,7 +75,8 @@ body:
     id: magua
     attributes:
       label: 兼容的 Magua 版本
-      placeholder: ">=0.1.0 <1.0.0"
+      description: 按实测填写，请勿直接照抄示例。
+      placeholder: ">=1.0.1 <2.0.0"
     validations:
       required: true
 
@@ -102,7 +102,7 @@ body:
     id: permissions
     attributes:
       label: 插件会使用的能力
-      description: 必须与实际行为一致；shell/computer/browser 属高风险，需单独说明。
+      description: 请如实勾选。shell、computer 和 browser 需单独说明。
       options:
         - label: 读取文件（files:read）
         - label: 写入文件（files:write）
@@ -124,15 +124,23 @@ body:
     id: behavior
     attributes:
       label: 安装后做什么
-      description: 读写哪些数据、是否联网、是否调用模型、是否修改作者正文。
+      description: 说明运行设备、工作区、读写、联网、模型费用、权限和如何撤销。
+    validations:
+      required: true
+
+  - type: textarea
+    id: demo
+    attributes:
+      label: 如何试用
+      description: 给出虚构输入、使用步骤、预期结果和已知限制。有原愿望时请附编号。
     validations:
       required: true
 
   - type: textarea
     id: screenshots
     attributes:
-      label: 截图/演示链接（可选）
-      description: 每行一个 HTTPS 链接。
+      label: 图标、截图或演示链接（可后补）
+      description: 每行一个 HTTPS 链接。正式收录前需有图标和至少一张截图。
 
   - type: checkboxes
     id: acknowledgements
@@ -141,7 +149,7 @@ body:
       options:
         - label: 我确认插件不会上传作者正文、API Key 或凭据到第三方。
           required: true
-        - label: 我确认权限与实际行为一致，并已阅读 market/REVIEW.md。
+        - label: 我确认权限与实际行为一致，并已阅读审核清单。
           required: true
-        - label: 我理解合并前不会出现在客户端，审核由 Magua 团队独立完成。
+        - label: 我有权分享这些内容，并理解需要通过 Magua 团队的独立审核。
           required: true

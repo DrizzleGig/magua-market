@@ -1,0 +1,33 @@
+name: 提一个愿望
+description: 说说写作、聊天或投稿时，希望麻瓜帮你做什么。
+title: "[愿望] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        一句话就可以。标题写你想做的事，下面举个小例子。
+        **这里完全公开。** 请用虚构内容，勿贴书稿、私聊、个人资料、密钥、登录链接、配对码或未处理的日志。
+  - type: textarea
+    id: wish
+    attributes:
+      label: 你希望麻瓜帮你完成什么
+      description: 比如我想在手机上说一句话，让电脑帮我检查一章里的人名称呼，列出可疑的地方。
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: 你在哪儿用麻瓜
+      description: 可以先不选。
+      options:
+        - Windows 电脑
+        - Mac 电脑
+        - 安卓手机
+        - iPhone
+        - 手机与电脑一起用
+        - 还没决定
+  - type: textarea
+    id: finish
+    attributes:
+      label: 怎样算帮上了忙
+      description: 比如让我点一下就跳到那句话，别自动改我的原文。可留空。
